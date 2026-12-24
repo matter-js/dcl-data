@@ -1,4 +1,4 @@
-import { Crypto } from "@matter/general";
+import { Bytes, Crypto } from "@matter/general";
 import { Environment, MockStorageService } from "@matter/main";
 import { NodeJsCrypto } from "@matter/nodejs";
 import { DclCertificateService, DclVendorInfoService } from "@matter/protocol";
@@ -9,10 +9,6 @@ export type FetchResult = {
     cdSigners: CdSignerEntry[];
     vendors: VendorEntry[];
 };
-
-function toHex(bytes: Uint8Array): string {
-    return Buffer.from(bytes).toString("hex");
-}
 
 export async function fetchDclData(): Promise<FetchResult> {
     const env = new Environment("dcl-fetch");
@@ -36,7 +32,7 @@ export async function fetchDclData(): Promise<FetchResult> {
 
         for (const cert of certService.certificates) {
             const derBytes = await certService.getCertificateAsDer(cert.subjectKeyId);
-            const derHex = toHex(derBytes);
+            const derHex = Bytes.toHex(derBytes);
             const skid = cert.subjectKeyId.toLowerCase();
             const kind = cert.isProduction ? "production" : "test";
 
